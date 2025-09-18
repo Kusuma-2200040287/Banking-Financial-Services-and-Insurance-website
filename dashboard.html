@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bank Dashboard with Charts</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background: #f4f6f9;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: #0a3d91;
+      color: white;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 30px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar ul li {
+      margin: 15px 0;
+    }
+
+    .sidebar ul li a {
+      text-decoration: none;
+      color: white;
+      background: #0a3d91;
+      padding: 10px 15px;
+      display: block;
+      border-radius: 8px;
+      transition: background 0.3s;
+    }
+
+    .sidebar ul li a:hover {
+      background: #0056b3;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      padding: 20px;
+      display: grid;
+      grid-template-rows: 80px auto;
+      gap: 20px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .topbar h2 {
+      color: #0a3d91;
+    }
+
+    /* Dashboard sections */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .left {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .salary-buckets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 15px;
+    }
+
+    .bucket {
+      background: #3498db;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .expenditure-details ul {
+      list-style: none;
+    }
+
+    .expenditure-details ul li {
+      margin: 8px 0;
+    }
+
+    .right {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ai-suggestions {
+      background: #9b59b6;
+      color: white;
+    }
+
+    .tax-section {
+      background: #27ae60;
+      color: white;
+    }
+
+    /* Chart styling */
+    .chart-container {
+      width: 60%;
+      margin: auto;
+    }
+
+    .bar-container {
+      margin-top: 20px;
+      height: 250px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>MyBank</h2>
+    <ul>
+      <li><a href="dashboard.html">🏠 Dashboard</a></li>
+      <li><a href="transactions.html">💳 Transactions</a></li>
+      <li><a href="investments.html">📊 Investments</a></li>
+      <li><a href="tax.html">🧾 Tax Returns</a></li>
+      <li><a href="settings.html">⚙️ Settings</a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <h2>Welcome, John Doe</h2>
+      <p>Balance: ₹20,00000</p>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+      <!-- Left Section -->
+      <div class="left">
+        <!-- Salary Buckets -->
+        <div class="card">
+          <h3>Salary Distribution</h3>
+          <div class="salary-buckets">
+            <div class="bucket">EMIs<br>₹20,000</div>
+            <div class="bucket">Savings<br>₹30,000</div>
+            <div class="bucket">Investments<br>₹25,000</div>
+            <div class="bucket">Expenditure<br>₹15,000</div>
+            <div class="bucket">Remaining<br>₹30,000</div>
+          </div>
+          <!-- Pie Chart -->
+          <div class="chart-container">
+            <canvas id="salaryChart"></canvas>
+          </div>
+          <!-- Bar Chart -->
+          <div class="bar-container">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Expenditure Details -->
+        <div class="card expenditure-details">
+          <h3>Expenditure (Auto-Pay)</h3>
+          <ul>
+            <li>Current Bill - ₹2,000</li>
+            <li>Gas Bill - ₹1,200</li>
+            <li>Tax Payments - ₹3,500</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right Section -->
+      <div class="right">
+        <div class="card ai-suggestions">
+          <h3>AI Suggestions</h3>
+          <p>We recommend investing ₹10,000 in Mutual Funds to maximize returns safely.</p>
+        </div>
+
+        <div class="card tax-section">
+          <h3>Income Tax Returns</h3>
+          <p>Your ITR for this year is ready to be filed. Click below to proceed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Pie Chart - Salary Distribution
+    const ctx1 = document.getElementById('salaryChart').getContext('2d');
+    new Chart(ctx1, {
+      type: 'pie',
+      data: {
+        labels: ['EMIs', 'Savings', 'Investments', 'Expenditure', 'Remaining'],
+        datasets: [{
+          data: [20000, 30000, 25000, 15000, 30000],
+          backgroundColor: ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6'],
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    // Bar Chart - Monthly Trend
+    const ctx2 = document.getElementById('trendChart').getContext('2d');
+    new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [
+          {
+            label: 'Salary',
+            data: [100000, 100000, 100000, 100000, 100000, 100000],
+            backgroundColor: '#3498db'
+          },
+          {
+            label: 'Expenditure',
+            data: [40000, 42000, 38000, 45000, 43000, 41000],
+            backgroundColor: '#e74c3c'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
